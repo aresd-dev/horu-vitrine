@@ -27,10 +27,10 @@
 
 <table align="center">
   <tr>
-    <td align="center"><b>305</b><br><sub>testes<br>automatizados</sub></td>
-    <td align="center"><b>15</b><br><sub>migrations testadas num<br>Postgres de verdade</sub></td>
-    <td align="center"><b>805 → 484 kB</b><br><sub>de JavaScript no<br>primeiro carregamento</sub></td>
-    <td align="center"><b>PT · EN</b><br><sub>claro e escuro,<br>celular e computador</sub></td>
+    <td align="center"><b>305</b><br><sub>testes em<br>três níveis</sub></td>
+    <td align="center"><b>15</b><br><sub>migrations num<br>Postgres real</sub></td>
+    <td align="center"><b>805 → 484 kB</b><br><sub>de JavaScript<br>ao abrir</sub></td>
+    <td align="center"><b>PT · EN</b><br><sub>claro e escuro,<br>celular e PC</sub></td>
   </tr>
 </table>
 
@@ -134,21 +134,21 @@ um **descanso**, que não conta como prática. No fim, cada bloco já foi salvo 
 ```mermaid
 flowchart LR
     subgraph Nav["Navegador"]
-        Puro["Lógica pura<br/>relógio · roteiro<br/>recuperação · CSV"]
         Local[("Rascunho<br/>da sessão")]
-        UI["Interface<br/>React · TypeScript"]
+        Puro["Lógica pura<br/>relógio · CSV<br/>recuperação"]
+        UI["Interface<br/>em React"]
     end
     subgraph Nuvem["Supabase"]
-        Auth["Auth<br/>e-mail · Google"]
-        Fn["Funções no banco<br/>regras + chave única"]
+        Fn["Funções SQL<br/>regras + chave"]
         PG[("Postgres<br/>com RLS")]
+        Auth["Auth<br/>e-mail · Google"]
     end
 
-    Puro <--> UI
     Local <-- "a cada 15 s" --> UI
-    UI -. "entrar" .-> Auth
+    Puro <--> UI
     UI <-- "sessão + chave" --> Fn
     Fn <--> PG
+    UI -. "entrar" .-> Auth
 ```
 
 ➡️ **[Arquitetura em detalhe](ARQUITETURA.md)**: como uma hora entra no banco passo a passo,

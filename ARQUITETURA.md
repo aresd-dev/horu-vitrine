@@ -12,25 +12,25 @@ acontece quando algo dá errado no meio, e as escolhas (e renúncias) por trás 
 ```mermaid
 flowchart LR
     subgraph Nav["Navegador (celular ou computador)"]
-        Puro["Lógica pura<br/>relógio · roteiro<br/>recuperação · CSV"]
+        Puro["Lógica pura<br/>relógio · CSV<br/>recuperação"]
         Local[("Rascunho<br/>neste aparelho")]
-        UI["Interface<br/>React · TypeScript"]
+        UI["Interface<br/>em React"]
     end
     subgraph Nuvem["Supabase"]
-        Auth["Auth<br/>e-mail · Google"]
-        Fn["Funções no banco<br/>regras · chave única"]
-        Fotos[("Storage<br/>fotos de perfil")]
-        Aviso["Função agendada<br/>lembretes"]
+        Fn["Funções SQL<br/>regras + chave"]
         PG[("Postgres<br/>com RLS")]
+        Auth["Auth<br/>e-mail · Google"]
+        Fotos[("Storage<br/>fotos de perfil")]
+        Aviso["Lembretes<br/>agendados"]
     end
 
     Puro <-- "1 · calcula" --> UI
     Local <-- "2 · a cada 15 s" --> UI
-    UI -. "entrar" .-> Auth
     UI <-- "3 · sessão + chave" --> Fn
+    Fn <-- "4 · grava" --> PG
+    UI -. "entrar" .-> Auth
     UI -. "foto" .-> Fotos
     UI -. "notificação" .- Aviso
-    Fn <-- "4 · grava" --> PG
 ```
 
 **A regra do projeto:** nenhuma hora some e nenhuma hora conta duas vezes. Quase tudo nesta
@@ -184,17 +184,16 @@ ser "recuperada" por outro aparelho.
 
 ```mermaid
 stateDiagram-v2
-    direction LR
     state "Concluído" as Fim
     [*] --> Rodando: iniciar
+    Rodando --> Fim: último bloco
     Rodando --> Pausado: pausar
     Pausado --> Rodando: continuar
-    Rodando --> Descansando: zerou e descansa
-    Descansando --> Rodando: acabou o descanso
     Rodando --> Esperando: zerou e pausa
     Esperando --> Rodando: começar
+    Rodando --> Descansando: zerou e descansa
+    Descansando --> Rodando: acabou o descanso
     Descansando --> Esperando: a página recarregou
-    Rodando --> Fim: último bloco
 ```
 
 O Roteiro é uma sequência de até 30 blocos, cada um com skill, duração e o que fazer ao zerar.

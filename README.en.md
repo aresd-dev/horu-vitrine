@@ -27,10 +27,10 @@
 
 <table align="center">
   <tr>
-    <td align="center"><b>305</b><br><sub>automated<br>tests</sub></td>
-    <td align="center"><b>15</b><br><sub>migrations tested on<br>a real Postgres</sub></td>
-    <td align="center"><b>805 → 484 kB</b><br><sub>of JavaScript on<br>first load</sub></td>
-    <td align="center"><b>EN · PT</b><br><sub>light and dark,<br>mobile and desktop</sub></td>
+    <td align="center"><b>305</b><br><sub>tests on<br>three levels</sub></td>
+    <td align="center"><b>15</b><br><sub>migrations on<br>a real Postgres</sub></td>
+    <td align="center"><b>805 → 484 kB</b><br><sub>of JavaScript<br>on load</sub></td>
+    <td align="center"><b>EN · PT</b><br><sub>light and dark,<br>mobile and PC</sub></td>
   </tr>
 </table>
 
@@ -135,21 +135,21 @@ which doesn't count as practice. By the end, every block has been saved to the r
 ```mermaid
 flowchart LR
     subgraph Nav["Browser"]
-        Puro["Pure logic<br/>clock · routine<br/>recovery · CSV"]
         Local[("Session<br/>draft")]
-        UI["Interface<br/>React · TypeScript"]
+        Puro["Pure logic<br/>clock · CSV<br/>recovery"]
+        UI["Interface<br/>in React"]
     end
     subgraph Nuvem["Supabase"]
-        Auth["Auth<br/>email · Google"]
-        Fn["Database functions<br/>rules + unique key"]
+        Fn["SQL functions<br/>rules + key"]
         PG[("Postgres<br/>with RLS")]
+        Auth["Auth<br/>email · Google"]
     end
 
-    Puro <--> UI
     Local <-- "every 15 s" --> UI
-    UI -. "sign in" .-> Auth
+    Puro <--> UI
     UI <-- "session + key" --> Fn
     Fn <--> PG
+    UI -. "sign in" .-> Auth
 ```
 
 ➡️ **[Architecture in detail](ARCHITECTURE.en.md)**: how an hour reaches the bank step by step,

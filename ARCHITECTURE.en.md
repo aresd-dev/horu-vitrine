@@ -12,25 +12,25 @@ when something goes wrong along the way, and the choices (and trade-offs) behind
 ```mermaid
 flowchart LR
     subgraph Nav["Browser (mobile or desktop)"]
-        Puro["Pure logic<br/>clock · routine<br/>recovery · CSV"]
+        Puro["Pure logic<br/>clock · CSV<br/>recovery"]
         Local[("Draft<br/>on this device")]
-        UI["Interface<br/>React · TypeScript"]
+        UI["Interface<br/>in React"]
     end
     subgraph Nuvem["Supabase"]
-        Auth["Auth<br/>email · Google"]
-        Fn["Database functions<br/>rules · unique key"]
-        Fotos[("Storage<br/>profile photos")]
-        Aviso["Scheduled function<br/>reminders"]
+        Fn["SQL functions<br/>rules + key"]
         PG[("Postgres<br/>with RLS")]
+        Auth["Auth<br/>email · Google"]
+        Fotos[("Storage<br/>profile photos")]
+        Aviso["Scheduled<br/>reminders"]
     end
 
     Puro <-- "1 · computes" --> UI
     Local <-- "2 · every 15 s" --> UI
-    UI -. "sign in" .-> Auth
     UI <-- "3 · session + key" --> Fn
+    Fn <-- "4 · writes" --> PG
+    UI -. "sign in" .-> Auth
     UI -. "photo" .-> Fotos
     UI -. "notification" .- Aviso
-    Fn <-- "4 · writes" --> PG
 ```
 
 **The project's rule:** no hour gets lost and no hour counts twice. Almost everything on this
@@ -184,16 +184,15 @@ phone suspends the app, and a short limit would make a live session look abandon
 
 ```mermaid
 stateDiagram-v2
-    direction LR
     [*] --> Running: start
+    Running --> Done: last block
     Running --> Paused: pause
     Paused --> Running: resume
-    Running --> Resting: hit zero, rests
-    Resting --> Running: rest is over
     Running --> Waiting: hit zero, pauses
     Waiting --> Running: begin
+    Running --> Resting: hit zero, rests
+    Resting --> Running: rest is over
     Resting --> Waiting: the page reloaded
-    Running --> Done: last block
 ```
 
 A Routine is a sequence of up to 30 blocks, each with a skill, a duration and what to do at zero.
